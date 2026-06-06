@@ -1,0 +1,28 @@
+{
+  "name": "manageinvoice",
+  "version": "1.0.0",
+  "description": "Electron invoice manager built with Vite, Tailwind CSS and sql.js",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "vite",
+    "electron": "electron .",
+    "start": "concurrently \"vite\" \"electron .\""
+  },
+  "keywords": [],
+  "author": "Bl4ck",
+  "license": "MIT",
+  "devDependencies": {
+    "@electron/rebuild": "^4.0.4",
+    "concurrently": "^10.0.3",
+    "electron": "^42.3.1",
+    "postcss-cli": "^11.0.1",
+    "vite": "^8.0.16"
+  },
+  "dependencies": {
+    "@tailwindcss/postcss": "^4.3.0",
+    "chart.js": "^4.5.1",
+    "postcss": "^8.5.15",
+    "sql.js": "^1.14.1",
+    "tailwindcss": "^4.3.0"
+  }
+}

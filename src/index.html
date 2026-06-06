@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>ManageInvoice by Bl4ck</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="bg-zinc-950/95 h-screen w-full overflow-hidden flex flex-col">
+
+   <!-- Toggle Button -->
+   <button id="toggleBtn" class="absolute top-1 left-1 z-20 text-white bg-transparent border-none cursor-pointer flex items-center justify-center w-9 h-9 rounded-md hover:bg-white/10 transition duration-200" aria-label="Toggle sidebar">
+    <svg id="toggleIcon" width="22" height="22" viewBox="0 0 20 20" fill="none">
+        <line id="d1" x1="3" y1="5.5" x2="17" y2="5.5" stroke="white" stroke-width="1.5" stroke-linecap="round" style="transition: all 0.25s"/>
+        <line id="d2" x1="3" y1="10"  x2="17" y2="10"  stroke="white" stroke-width="1.5" stroke-linecap="round" style="transition: all 0.25s"/>
+        <line id="d3" x1="3" y1="14.5" x2="17" y2="14.5" stroke="white" stroke-width="1.5" stroke-linecap="round" style="transition: all 0.25s"/>
+    </svg>
+  </button>
+
+  <h1 class="text-3xl text-white font-extrabold p-8 pl-16">
+    ManageInvoice
+  </h1>
+
+  <!-- Sidebar -->
+  <nav id="sidebar" class="absolute h-full w-50 bg-zinc-900 transition-transform duration-300 ease-in-out z-10" style="transform: translateX(-100%)">
+    <ul class="flex flex-col mt-9 items-center text-white">
+      <li class="flex items-center justify-center w-full h-11 hover:bg-zinc-950/35">
+        <a href="index.html" class="text-lg font-normal">Home</a>
+      </li>
+      <li class="flex items-center justify-center w-full h-11 hover:bg-zinc-950/35">
+        <a href="invoices.html" class="text-lg font-normal">Manage</a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- HOME -->
+  <div id="mainContent" class="flex-1 flex justify-center items-start ml-50 transition-all duration-300 ease-in-out" style="margin-left: 0">
+    <div class="grid grid-cols-3 gap-20 p-4">
+      <div class="flex flex-col items-center justify-center bg-zinc-800 w-60 h-20 rounded-lg border border-zinc-700 hover:border-white/30 shadow-2xl hover:shadow-white/10 transition duration-300">
+        <h1 class="text-white font-bold text-2xl">Bills Issued</h1>
+        <h1 id="billCount" class="text-white font-bold text-xl">0</h1>
+      </div>
+      <div class="flex flex-col items-center justify-center bg-zinc-800 w-60 h-20 rounded-lg border border-zinc-700 hover:border-green-400 shadow-2xl hover:shadow-green-400/10 transition duration-300">
+        <h1 class="text-white font-bold text-2xl">Monthly Total</h1>
+        <h1 id="monthlyTotal"  class="text-green-500 text-xl font-extrabold">€ 0</h1>
+      </div>
+      <div class="flex flex-col items-center justify-center bg-zinc-800 w-60 h-20 rounded-lg border border-zinc-700 hover:border-green-400 shadow-2xl hover:shadow-green-400/10 transition duration-300">
+        <h1 class="text-white font-bold text-2xl">Revenue</h1>
+        <h1 id="revenue" class="text-green-500 text-xl font-extrabold">€ 0</h1>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex justify-center mb-5">
+    <div class="bg-zinc-800 rounded-lg border border-zinc-700 p-4 w-full max-w-3xl">
+        <canvas id="myChart"></canvas>
+  </div>
+  </div>
+
+<!-- Slide Bar -->
+<script>
+  const toggleBtn = document.getElementById('toggleBtn');
+  const sidebar = document.getElementById('sidebar');
+  const mainContent = document.getElementById('mainContent');
+  const d1 = document.getElementById('d1');
+  const d2 = document.getElementById('d2');
+  const d3 = document.getElementById('d3');
+  let isOpen = false;
+
+  toggleBtn.addEventListener('click', () => {
+    isOpen = !isOpen;
+
+    if (isOpen) {
+      sidebar.style.transform = 'translateX(0)';
+      mainContent.style.marginLeft = '';
+      d1.setAttribute('x1','4');  d1.setAttribute('y1','4');
+      d1.setAttribute('x2','16'); d1.setAttribute('y2','16');
+      d2.style.opacity = '0';
+      d3.setAttribute('x1','16'); d3.setAttribute('y1','4');
+      d3.setAttribute('x2','4');  d3.setAttribute('y2','16');
+    } else {
+      sidebar.style.transform = 'translateX(-100%)';
+      mainContent.style.marginLeft = '0';
+      d1.setAttribute('x1','3');  d1.setAttribute('y1','5.5');
+      d1.setAttribute('x2','17'); d1.setAttribute('y2','5.5');
+      d2.style.opacity = '1';
+      d3.setAttribute('x1','3');  d3.setAttribute('y1','14.5');
+      d3.setAttribute('x2','17'); d3.setAttribute('y2','14.5');
+    }
+  });
+</script>
+
+
+<script>
+  const bill = document.getElementById('billCount');
+  const tot = document.getElementById('monthlyTotal');
+  const rev = document.getElementById('revenue');
+
+  document.addEventListener('DOMContentLoaded', async () => {
+      const count = await window.db.invoices.count()
+      const month = await window.db.invoices.monthTotal()
+      const total = await window.db.invoices.total()
+      const data = await window.db.invoices.byMonth()
+
+      bill.innerText = count
+      tot.innerText = '€ ' + month
+      rev.innerText = '€ ' + total
+
+      const labels = data.map(item => item.month)
+      const values = data.map(item => item.total)
+
+      new Chart(document.getElementById('myChart'), {
+          type: 'line',
+          data: {
+              labels: labels,
+              datasets: [{
+                  label: 'Revenue',
+                  data: values,
+                  borderColor: '#4ade80',
+                  backgroundColor: 'rgba(74, 222, 128, 0.1)',
+                  tension: 0.4,
+                  fill: true
+              }]
+          },
+          options: {
+              plugins: { legend: { labels: { color: 'white' } } },
+              scales: {
+                  x: { ticks: { color: '#a1a1aa' }, grid: { color: '#27272a' } },
+                  y: { ticks: { color: '#a1a1aa' }, grid: { color: '#27272a' } }
+              }
+          }
+      })
+  })
+
+</script>
+
+</body>
+</html>
